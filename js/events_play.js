@@ -40,7 +40,7 @@
     pay: mo => n => { const g = amt(n, mo); return [`−${g} altın`, () => { n.gold -= g; }, n.gold >= g]; },
     earn: mo => n => { const g = amt(n, mo); return [`+${g} altın`, () => { n.gold += g; }]; },
     stab: v => n => [`istikrar ${sg(v)}${Math.abs(v)}`, () => { n.stability = G.clamp((n.stability ?? 60) + v, 0, 100); }],
-    men: mo => n => { const v = Math.round(G.monthlyManpower(n.tag) * Math.abs(mo) / 500) * 500; return [`${sg(mo)}${G.fmtNum(v)} insan gücü`, () => { n.manpower = Math.max(0, n.manpower + Math.sign(mo) * v); }]; },
+    men: mo => n => { const v = Math.max(500, Math.round(G.monthlyManpower(n.tag) * Math.abs(mo) * 0.33 / 500) * 500); return [`${sg(mo)}${G.fmtNum(v)} insan gücü`, () => { n.manpower = Math.max(0, n.manpower + Math.sign(mo) * v); }]; },
     mod: (label, years, vals) => n => [`${years} yıl: ${G.modText(vals)}`, () => G.addMod(n, label, years, vals)],
     rel: (t, v) => () => [`${nm(t)} ile ilişki ${sg(v)}${Math.abs(v)}`, () => { if (alive(t)) G.dip.add(me(), t, v); }],
     unrest: (list, v) => () => [`${list.length === 1 ? list[0].name : `${list.length} il`}: huzursuzluk ${sg(v)}${Math.abs(v)}`, () => { for (const p of list) p.unrest = G.clamp((p.unrest || 0) + v, 0, 100); }],
