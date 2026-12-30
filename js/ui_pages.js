@@ -104,7 +104,7 @@
         <div class="hn-portrait">${G.portrait ? G.portrait.ruler(tag) : ''}</div>
         <div class="hn-main">
           <div class="hn-name">${G.esc(G.rulerName(n))}</div>
-          <div class="muted">${G.esc(n.name)} · ${G.esc(n.dynasty || '')} hanedanı · ${G.dyn.age(n)} yaşında · ${n.reignStart ? `${n.reignStart}'den beri` : '1040 öncesinden beri'} tahtta</div>
+          <div class="muted">${G.esc(n.name)} · ${G.esc(n.dynasty || '')} hanedanı · ${G.dyn.age(n)} yaşında · ${n.reignStart ? `${n.reignStart} yılından beri` : '1040 öncesinden beri'} tahtta</div>
           ${n.regency > S.hour ? `<div class="bad">Naiplik: hükümdar reşit olana dek ${Math.ceil((n.regency - S.hour) / 24 / 365)} yıl daha naipler yönetiyor.</div>` : ''}
           <table class="pg-tab" style="margin-top:8px">
             ${eff('adm', '⚖ Yönetim', `vergi ${pct(G.rulerMod(tag, 'adm'))}, istikrar ${sk.adm >= 3 ? '+' : ''}${(sk.adm - 3) * 3}`)}
@@ -249,7 +249,7 @@
           ${row('Vergiler', '+' + g1(b.tax))}${row('Ticari ürünler', '+' + g1(b.trade))}${row('Ticaret yolları', '+' + g1(b.routes || 0))}${row('Madenler', '+' + g1(b.mines))}${row('Tarım', '+' + g1(b.farms))}
           ${row('<b>Toplam gelir</b>', '<b>+' + g1(b.income) + '</b>', 'pos')}
           <tr class="sec"><td colspan="2">Gider</td></tr>
-          ${row('Ordu maaşları', '−' + g1(b.army))}${row('Garnizonlar', '−' + g1(b.garrison))}
+          ${row('Ordu maaşları', '−' + g1(b.army))}${row('Garnizonlar', '−' + g1(b.garrison))}${row('Yönetim (il sayısı)', '−' + g1(b.admin))}${row('Bina bakımı', '−' + g1(b.works))}${b.court > 0.05 ? row('Saray israfı (dolu hazine)', '−' + g1(b.court)) : ''}
           ${row('<b>Toplam gider</b>', '<b>−' + g1(b.expense) + '</b>', 'neg')}
         </table>
         ${n.gold < 0 ? '<p class="bad">Hazine eksiye düştü: ordunun morali bozuluyor!</p>' : ''}
@@ -298,10 +298,11 @@
     return `<div class="pg-summary">
         <div><b>${armies.length}</b><span>ordu</span></div><div><b>${C.of(tag).length}</b><span>mareşal</span></div>
         <div><b>${G.fmtNum(total)}</b><span>asker (en çok ${G.fmtNum(max)})</span></div>
+        <div class="${total > G.forceLimit(tag) ? 'over' : ''}" title="Ülkenin besleyebileceği asker: illerin ve şehirlerin sayısına bağlıdır. Aşan askerin maaşı dört katına çıkar; sınırın onda bir üstünde yeni ordu toplanamaz."><b>${G.fmtNum(G.forceLimit(tag))}</b><span>asker sınırı</span></div>
         <div><b>${G.fmtNum(n.manpower)}</b><span>insan gücü</span></div>
         <div><b>${n.queue.length}</b><span>eğitimde</span></div>
-        <div><button id="pg-recruit" ${n.manpower < G.RECRUIT_COST || n.gold < EC.RECRUIT_GOLD ? 'disabled' : ''}>＋ Yeni ordu topla</button>
-          <span class="muted small">${G.fmtNum(G.RECRUIT_COST)} asker · ${EC.RECRUIT_GOLD} altın · ${G.RECRUIT_DAYS} gün</span></div>
+        <div><button id="pg-recruit" ${n.manpower < G.RECRUIT_COST || n.gold < EC.recruitGold(S.player) || !G.canRecruit(S.player) ? 'disabled' : ''}>＋ Yeni ordu topla</button>
+          <span class="muted small">${G.fmtNum(G.RECRUIT_COST)} asker · ${EC.recruitGold(S.player)} altın · ${G.RECRUIT_DAYS} gün</span></div>
       </div>
       <table class="pg-tab wide"><tr class="hd"><td>Ordu</td><td>Komutan</td><td class="num">Asker</td><td>Örgütlenme</td><td class="num">Teçhizat</td><td>Durum</td></tr>
         ${groups}${free.length ? `<tr class="grp"><td colspan="6"><i></i>Bağımsız ordular</td></tr>${rows(free)}` : ''}</table>

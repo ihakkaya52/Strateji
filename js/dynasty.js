@@ -135,8 +135,8 @@ G.dyn = {};
       }
       // yeni varis: hükümdarın çocuğu ya da kardeşi
       n.heir = G.rng() < 0.75 || (h && h.elective) ? DY.makeHeir(n, 0, Math.max(0, Math.min(18, hAge - 16))) : null;
-      if (me && h && h.elective) G.ui.showEvent('Papa Öldü', `${old} ${age} yaşında öldü. Kardinaller toplandı ve ${n.ruler}'u Aziz Petrus'un tahtına seçti.`, [{ text: 'Habemus papam!' }]);
-      else if (me) G.ui.showEvent('Hükümdar Öldü', `${old} ${age} yaşında öldü. Taht ${n.ruler}'a geçti.${extra}`, [{ text: 'Yaşasın yeni hükümdar!' }]);
+      if (me && h && h.elective) G.ui.showEvent('Papa Öldü', `${old} ${age} yaşında öldü. Kardinaller toplandı ve ${G.ek(n.ruler, 'u')} Aziz Petrus'un tahtına seçti.`, [{ text: 'Habemus papam!' }]);
+      else if (me) G.ui.showEvent('Hükümdar Öldü', `${old} ${age} yaşında öldü. Taht ${G.ek(n.ruler, 'a')} geçti.${extra}`, [{ text: 'Yaşasın yeni hükümdar!' }]);
       else G.log(`${n.name}: ${old} öldü, yerine ${n.ruler} geçti.`, 'info', [n.tag]);
     } else DY.crisis(n, old, age);
     if (G.ui.refreshTop && me) G.labelsDirty = true;
@@ -155,7 +155,7 @@ G.dyn = {};
       for (const t of [...n.allies]) { n.allies.delete(t); if (S.nations[t]) S.nations[t].allies.delete(n.tag); }
       n.heir = null;
       G.labelsDirty = true; G.mapDirty = true;
-      const txt = `${old} varissiz öldü. Hanedan evliliği sayesinde taht ${lord.name} hükümdarı ${lord.ruler}'a geçti: ${n.name} artık ${lord.name} tacına bağlı.`;
+      const txt = `${old} varissiz öldü. Hanedan evliliği sayesinde taht ${lord.name} hükümdarı ${G.ek(lord.ruler, 'a')} geçti: ${n.name} artık ${lord.name} tacına bağlı.`;
       if (me || lord.tag === S.player) G.ui.showEvent('Kişisel Birlik', txt, [{ text: lord.tag === S.player ? 'Taç genişliyor!' : 'Kader böyleymiş' }]);
       else G.log(txt, 'info', [n.tag, lord.tag]);
       return;

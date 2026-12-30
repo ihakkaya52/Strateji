@@ -37,6 +37,15 @@ U.initMenu = function (onStart) {
     $('btn-start').textContent = `${W.nations[tag].name} ile başla ▶`;
   };
   list.onclick = e => { const c = e.target.closest('.major-card'); if (c) select(c.dataset.tag); };
+  // zorluk
+  U.difficulty = U.difficulty || 'normal';
+  const diff = $('menu-diff');
+  const drawDiff = () => {
+    const L = G.rivals.LEVELS;
+    diff.innerHTML = `<span>Zorluk</span>${Object.entries(L).map(([k, v]) => `<button data-diff="${k}" class="${k === U.difficulty ? 'on' : ''}">${v.name}</button>`).join('')}<small>${L[U.difficulty].desc}</small>`;
+  };
+  diff.onclick = e => { const b = e.target.closest('[data-diff]'); if (b) { U.difficulty = b.dataset.diff; drawDiff(); } };
+  drawDiff();
   list.ondblclick = e => { const c = e.target.closest('.major-card'); if (c) onStart(c.dataset.tag); };
   $('btn-start').onclick = () => { if (U.menuSel) onStart(U.menuSel); };
   $('menu-profile').onclick = e => { if (e.target.closest('[data-close]')) { $('menu').classList.remove('picked'); U.menuSel = null; $('btn-start').disabled = true; $('btn-start').textContent = 'Başla ▶';
@@ -122,6 +131,7 @@ U.pickNation = function (tag) {
 
 // ------------------------------------------------------------ oyun arayüzü
 U.initGame = function () {
+  if (U.closePage) U.closePage();   // önceki oyundan kalan pencere
   $('menu').classList.add('hidden');
   for (const id of ['topbar', 'tb-time', 'mapmodes', 'cmdbar']) $(id).classList.remove('hidden');
   const S = G.S, n = S.nations[S.player];
@@ -180,6 +190,11 @@ U.refreshTop = function () {
   $('tb-manpower').textContent = G.fmtNum(n.manpower);
   const st = G.nationStats(S.player);
   $('tb-armies').textContent = `${st.armies} ordu · ${G.fmtK(st.men)}`;
+  {
+    const lim = G.forceLimit(S.player), over = st.men > lim;
+    $('tb-ordular').title = `Bütün ordular: ${G.fmtNum(st.men)} asker, sınırımız ${G.fmtNum(lim)}${over ? '. Sınırı aştık: fazla askerin maaşı dört kat!' : ''}`;
+    $('tb-ordular').classList.toggle('over', over);
+  }
   {
     const b = n.lastBudget || G.econ.budget(n);
     $('tb-goldtxt').innerHTML = `${G.fmtNum(n.gold)} <span style="color:${b.net >= 0 ? '#9ad07a' : '#ff7a5a'}">(${b.net >= 0 ? '+' : ''}${b.net.toFixed(1)})</span>`;
@@ -284,8 +299,8 @@ U.showNation = function (tag) {
   const queue = isMe ? `<h3>Ordu</h3>
       <div>Eğitimdeki ordular: ${n.queue.length}</div>
       ${n.queue.map(q => `<div class="queue-item"><span>Yeni ordu</span><span>${Math.ceil((q.done - S.hour) / 24)} gün</span></div>`).join('')}
-      <div class="row-btns"><button id="btn-recruit" ${n.manpower < G.RECRUIT_COST || n.gold < G.econ.RECRUIT_GOLD ? 'disabled' : ''}>
-        Yeni ordu topla (${G.fmtNum(G.RECRUIT_COST)} asker, ${G.econ.RECRUIT_GOLD} altın, ${G.RECRUIT_DAYS} gün)</button></div>` : '';
+      <div class="row-btns"><button id="btn-recruit" ${n.manpower < G.RECRUIT_COST || n.gold < G.econ.recruitGold(S.player) || !G.canRecruit(S.player) ? 'disabled' : ''}>
+        Yeni ordu topla (${G.fmtNum(G.RECRUIT_COST)} asker, ${G.econ.recruitGold(S.player)} altın, ${G.RECRUIT_DAYS} gün)</button></div>` : '';
   const wars = [...n.enemies];
   el.innerHTML = `<button class="close">✕</button>
     <h2>${U.flag(tag)} ${G.esc(n.name)}</h2>
@@ -365,7 +380,7 @@ U.showEvent = function (title, text, options, onDone) {
   box.innerHTML = `<h2>${G.esc(title)}</h2>
     <div class="ev-date">${S ? G.fmtDate(S.time, false) : ''}</div>
     <p>${G.esc(text)}</p>
-    <div class="ev-opts">${options.map((o, i) => `<button data-i="${i}">${G.esc(o.text)}${o.sub ? `<small>${G.esc(o.sub)}</small>` : ''}</button>`).join('')}</div>`;
+    <div class="ev-opts">${options.map((o, i) => `<button data-i="${i}" ${o.disabled ? 'disabled' : ''}>${G.esc(o.text)}${o.sub ? `<small>${G.esc(o.sub)}</small>` : ''}</button>`).join('')}</div>`;
   $('modal').classList.remove('hidden');
   box.querySelector('.ev-opts').onclick = e => {
     const b = e.target.closest('button');

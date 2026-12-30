@@ -114,3 +114,29 @@ G.Heap = class {
 };
 
 G.esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+// Özel ada Türkçe ek: G.ek('Gur', 'ı') -> "Gur'u". İkinci değer ekin herhangi bir biçimi olabilir (a, ı, ın, da, dan).
+// "Devleti", "Krallığı", "Rus'u" gibi iyelikli tamlamalarda araya n girer: "Selçuklu Devleti'ne".
+(function () {
+  const CASE = {};
+  for (const [k, l] of Object.entries({ a: 'a e ya ye na ne', i: 'ı i u ü yı yi yu yü nı ni', in: 'ın in un ün nın nin nun nün', da: 'da de ta te nda nde', dan: 'dan den tan ten ndan nden' }))
+    for (const x of l.split(' ')) CASE[x] = k;
+  const plain = c => (/[öü]/.test(c) ? c : c.normalize('NFD')[0]);
+  G.ek = function (name, suffix) {
+    const c = CASE[suffix];
+    name = String(name);
+    if (!c) return `${name}'${suffix}`;
+    const w = name.toLocaleLowerCase('tr').replace(/[^\p{L}]+$/u, '').replace(/ý/g, 'i').replace(/[øœ]/g, 'ö').replace(/æ/g, 'e');
+    const L = [...w].map(plain), v = L.filter(x => /[aeıioöuü]/.test(x)).pop() || 'e', last = L[L.length - 1] || 'e';
+    // ince okunan uzatmalı â (Mevlâ, Kelâl) dışında â kalın sayılır
+    const back = /[aıou]/.test(v), round = /[oöuü]/.test(v), vow = /[aeıioöuü]/.test(last);
+    const A = back ? 'a' : 'e', I = round ? (back ? 'u' : 'ü') : back ? 'ı' : 'i';
+    const words = w.split(/\s+/), lw = words[words.length - 1];
+    const poss = (words.length > 1 || /'/.test(lw)) && lw.length > 3 && /[ıiuü]$/.test(lw) && !/(î|yı|zhou)$/.test(lw);
+    const D = !poss && /[fstkçşhp]$/.test(last) ? 't' : 'd';
+    const b = poss ? 'n' : '';
+    const e = c === 'a' ? (vow ? (poss ? 'n' : 'y') : '') + A : c === 'i' ? (vow ? (poss ? 'n' : 'y') : '') + I
+      : c === 'in' ? (vow ? 'n' : '') + I + 'n' : c === 'da' ? b + D + A : b + D + A + 'n';
+    return `${name}'${e}`;
+  };
+})();

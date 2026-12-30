@@ -191,7 +191,7 @@ G.rel = {};
     const h = { id: S.hour, kind, fam, leader, target, goal: R.goalFor(target, kind), members: [leader], start: S.hour, end: S.hour + R.HOLY_YEARS * YEAR };
     S.holyWars.push(h);
     const title = R.kindName(kind);
-    G.log(`${ln.name} ${tn.name}'a karşı ${title} çağrısı yaptı! Hedef: ${S.provinces[h.goal].name}.`, 'war', [leader, target]);
+    G.log(`${ln.name} ${G.ek(tn.name, 'a')} karşı ${title} çağrısı yaptı! Hedef: ${S.provinces[h.goal].name}.`, 'war', [leader, target]);
     // katılımcılar: aynı dinden (Haçlılarda Katolikler) ülkeler
     const relig = kind === 'hacli' ? (ln.religion === 'ortodoks' ? ['ortodoks', 'katolik'] : ['katolik']) : [ln.religion];
     const cands = Object.values(S.nations).filter(n => n.alive && n.tag !== leader && relig.includes(n.religion) && !n.overlord &&
@@ -199,7 +199,7 @@ G.rel = {};
       .sort((a, b) => G.dip.power(b.tag) - G.dip.power(a.tag)).slice(0, 12);
     for (const n of cands) {
       if (n.tag === S.player) {
-        G.ui.showEvent(title, `${ln.name} (${ln.ruler}) bütün ${kind === 'hacli' ? 'Hristiyan' : 'Müslüman'} hükümdarları ${tn.name}'a karşı ${title}na çağırıyor. ` +
+        G.ui.showEvent(title, `${ln.name} (${ln.ruler}) bütün ${kind === 'hacli' ? 'Hristiyan' : 'Müslüman'} hükümdarları ${G.ek(tn.name, 'a')} karşı ${title}na çağırıyor. ` +
           `Hedef ${S.provinces[h.goal].name}. Katılırsak ordularımız toplanma yerinde sefere katılacak; sefer başarılı olursa itibarımız ve istikrarımız artar.`,
           [{ text: `${title}na katıl`, sub: 'Savaşa gireriz, iki ordumuz cepheye gönderilir', action: () => R.join(h, S.player) },
            { text: 'Katılma', sub: `${ln.name} ile ilişki −30`, action: () => G.dip.add(S.player, leader, -30) }]);
@@ -240,7 +240,7 @@ G.rel = {};
       a.gear = G.econ.need(a);
       a.holy = h.id;
     }
-    if (tag === S.player) G.log(`Ordularımız ${S.provinces[st].name}'da ${R.kindName(h.kind)}na katıldı.`, 'good', [tag]);
+    if (tag === S.player) G.log(`Ordularımız ${G.ek(S.provinces[st].name, 'da')} ${R.kindName(h.kind)}na katıldı.`, 'good', [tag]);
   };
 
   // Seferdeki ülkeler, aynı dinden ülkelerin topraklarından geçebilir
@@ -290,7 +290,7 @@ G.rel = {};
         if (winner) {
           goal.owner = winner; goal.lastOwner = winner;
           for (const t of h.members) { const n = S.nations[t]; if (n && n.alive) n.stability = Math.min(100, (n.stability ?? 60) + 12); }
-          const txt = `${title} zaferle sonuçlandı: ${goal.name} ${S.nations[winner].name}'ın eline geçti!`;
+          const txt = `${title} zaferle sonuçlandı: ${goal.name} ${G.ek(S.nations[winner].name, 'ın')} eline geçti!`;
           G.log(txt, 'war', [...h.members, h.target]);
           if (h.members.includes(S.player) || h.target === S.player) G.ui.showEvent(title, txt, [{ text: h.target === S.player ? 'Acı bir kayıp' : 'Deus vult!' }]);
         } else {

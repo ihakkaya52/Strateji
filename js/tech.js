@@ -6,7 +6,7 @@ G.tech = {};
 (function () {
   const T = G.tech;
   const DAY = 24;
-  T.BASE_DAYS = 220;          // zamanında araştırılan bir buluşun süresi (bir araştırma yeri için)
+  T.BASE_DAYS = 250;          // zamanında araştırılan bir buluşun süresi (bir araştırma yeri için)
 
   T.CATS = {
     askeri: { name: 'Askerî', icon: '⚔', desc: 'Silahlar, zırhlar, süvari ve ordu düzeni' },
@@ -154,7 +154,7 @@ G.tech = {};
   // Zamanın ötesi: her 25 yıl için süre katlanarak artar; geride kalan buluşlar yarı sürede öğrenilir
   T.timeMult = function (t) {
     const ahead = t.year - G.S.time.y;
-    if (ahead > 0) return 1 + Math.pow(ahead / 25, 1.5);
+    if (ahead > 0) return 1 + Math.pow(ahead / 14, 1.6);
     return Math.max(0.45, 1 + ahead / 120);
   };
   T.daily = n => (n.researchMult ?? 1) * (n.rulerSk ? 1 + 0.06 * (n.rulerSk.adm - 3) : 1) * ((n.stability ?? 60) < 30 ? 0.7 : 1);

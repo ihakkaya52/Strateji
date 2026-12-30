@@ -57,6 +57,17 @@ EC.MAX_FORT = 5;
 EC.MAX_MINE = 3;
 EC.MAX_FARM = 3;
 EC.RECRUIT_GOLD = 50;
+// Fiyatlar: devletin elindeki bina sayısı ve geçen yıllar arttıkça inşaat pahalanır (usta ve malzeme sıkıntısı)
+EC.price = (tag, kind) => {
+  const S = G.S, n = S.nations[tag], B = EC.BUILD[kind];
+  const have = (n.civTotal || 0) + (n.milTotal || 0) + (n.mineTotal || 0) + (n.farmTotal || 0) * 0.5 + n.build.length;
+  return Math.round(B.gold * (1 + have / 45) * (1 + 0.012 * Math.max(0, S.time.y - 1040)) / 5) * 5;
+};
+// Ordu toplama: asker sınırına yaklaştıkça paralı askerler pahalanır
+EC.recruitGold = tag => {
+  const st = G.nationStats(tag), r = st.men / Math.max(1, G.forceLimit(tag));
+  return Math.round(EC.RECRUIT_GOLD * (1 + 0.01 * Math.max(0, G.S.time.y - 1040)) * (1 + 4 * Math.max(0, r - 0.75)) / 5) * 5;
+};
 EC.slots = p => (p.kind === 'rural' ? 2 : 6) + (EC.isCapital(p) ? 6 : 0);
 
 EC.isCapital = p => !!(G.S && G.S.nations[p.owner] && G.S.nations[p.owner].capital === p.id);
@@ -211,6 +222,7 @@ EC.totals = function (n, provs) {
     if (p.res === 'demir') t.iron += p.mine;
     t.mines += p.mine; t.farms += p.farm;
   }
+  n.mineTotal = t.mines; n.farmTotal = t.farms;
   n.civTotal = t.civ; n.milTotal = t.mil; n.buildCiv = t.build; n.tradeIncome = t.trade;
   n.ironBonus = Math.min(0.5, t.iron * 0.06);
   n.lineTotals = t.lines;
@@ -231,14 +243,22 @@ EC.budget = function (n, provs, armies) {
     }
     if (p.ctrl === n.tag && p.fort) garrison += p.garrison / 1000 * 0.3;
   }
-  let army = 0;
-  for (const a of armies || S.armies) if (a.tag === n.tag) army += a.men / 1000 * 0.2;
+  let men = 0;
+  for (const a of armies || S.armies) if (a.tag === n.tag) men += a.men;
+  // asker sınırını aşan birlikler dört kat maaş ister; savaşta maaşlar dörtte bir artar
+  const lim = G.forceLimit(n.tag), over = Math.max(0, men - lim);
+  const army = (men + over * 3) / 1000 * 0.2 * (n.enemies.size ? 1.25 : 1);
+  // yönetim: devlet büyüdükçe memur, vali ve ulak giderleri il başına artar
+  const admin = tax * Math.min(0.38, 0.03 + G.nationStats(n.tag).provs / 320);
+  const works = ((n.civTotal || 0) + (n.milTotal || 0)) * 0.12 + (n.mineTotal || 0) * 0.3 + (n.farmTotal || 0) * 0.08;
   tax *= (G.rulerMod ? G.rulerMod(n.tag, 'adm') : 1) * (n.taxMult ?? 1);
   trade *= n.tradeMult ?? 1; farms *= n.farmMult ?? 1; mines *= n.mineMult ?? 1;
   const routes = n.routeIncome || 0;
   const income = tax + trade + mines + farms + routes;
-  const expense = army + garrison;
-  return { tax, trade, routes, mines, farms, army, garrison, income, expense, net: income - expense };
+  // saray: dolup taşan hazine israf, bağış ve rüşvetle erir (altı aylık geliri aşan bölümün %5'i)
+  const court = Math.max(0, n.gold - 250 - income * 6) * 0.05;
+  const expense = army + garrison + admin + works + court;
+  return { tax, trade, routes, mines, farms, army, garrison, admin, works, court, men, limit: lim, income, expense, net: income - expense };
 };
 
 // Silahhaneleri ihtiyaca göre dağıt (yapay zekâ ve otomatik düğme)
@@ -292,8 +312,9 @@ EC.canBuild = function (tag, p, kind) {
 EC.queue = function (tag, pid, kind) {
   const n = G.S.nations[tag], p = G.S.provinces[pid], B = EC.BUILD[kind];
   const [ok] = EC.canBuild(tag, p, kind);
-  if (!ok || n.gold < B.gold) return false;
-  n.gold -= B.gold;
+  const price = EC.price(tag, kind);
+  if (!ok || n.gold < price) return false;
+  n.gold -= price;
   n.build.push({ kind, prov: pid, progress: 0, cost: B.cost });
   return true;
 };
@@ -386,8 +407,22 @@ EC.monthly = function () {
     if (n.gold < 0) {
       // borç: ordular moral kaybeder
       for (const a of G.S.armies) if (a.tag === n.tag) a.org = Math.max(20, a.org - 10);
+      // yapay zekâ parasını ödeyemediği birlikleri terhis eder; oyuncunun askerleri firar eder
+      n.broke = (n.broke || 0) + 1;
+      const mine = byTag[n.tag] || [];
+      if (n.broke >= 3 && n.tag !== S.player && mine.length > 1) {
+        const a = mine.filter(x => x.fleet == null && x.attacking == null).sort((x, y) => x.men - y.men)[0];
+        if (a) { n.manpower += a.men * 0.8; G.removeArmy(a); n.broke = 0; n.gold = Math.max(n.gold, -40); }
+      } else if (n.broke >= 3) for (const a of mine) { const d = a.men * 0.04; a.men -= d; n.manpower += d * 0.5; }
       if (n.tag === G.S.player) G.log('Hazine boş! Askerlere ödeme yapılamıyor, ordunun morali düşüyor.', 'war', [n.tag]);
-    }
+      // iflas: borç altı aylık gelire dayanınca silinir; bedelini istikrar ve ordu öder
+      const cap = Math.max(120, b.income * 6);
+      if (n.gold < -cap) {
+        n.gold = -Math.round(cap * 0.3); n.stability = Math.max(0, (n.stability ?? 60) - 10);
+        for (const a of mine) a.men = Math.round(a.men * 0.85);
+        if (n.tag === S.player) G.log('İflas ettik: alacaklılar borcu sildi ama kimse sözümüze güvenmiyor (istikrar −10, askerlerin bir kısmı dağıldı).', 'war', [n.tag]);
+      }
+    } else n.broke = 0;
   }
 };
 
@@ -410,7 +445,7 @@ EC.ai = function () {
       const trade = p.civ - (p.civLines.insaat || 0);
       if (trade < tradeWant && p.civLines.insaat > 0) EC.setCiv(p, EC.localGood(p), 1);
     }
-    const maxProjects = 1 + Math.floor(n.buildCiv / 15);
+    const maxProjects = 1 + Math.floor(n.buildCiv / 12);
     if (n.build.length >= maxProjects || n.gold < 100) continue;
     const r = G.rng();
     let kind = r < 0.25 ? 'civ' : r < 0.55 ? 'mil' : r < 0.7 ? 'fort' : r < 0.85 ? 'mine' : 'farm';
@@ -422,7 +457,7 @@ EC.ai = function () {
     } else if (kind === 'mine') cand = mine.filter(p => EC.MINEABLE.includes(p.res));
     else cand = mine.filter(p => p.res === 'tahil').concat(mine);
     const p = cand.find(q => EC.canBuild(n.tag, q, kind)[0]);
-    if (p) EC.queue(n.tag, p.id, kind);
+    if (p && n.gold > EC.price(n.tag, kind) * 1.5) EC.queue(n.tag, p.id, kind);
   }
 };
 

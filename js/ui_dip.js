@@ -66,7 +66,7 @@
       }
       const myF = G.faction.of(me);
       if (myF && myF.members.has(tag)) btn('fpage', '🏰', `${myF.name} üyesi`, true, 'İttifaklar sayfasını aç');
-      else if (myF) { const [ok, why] = G.faction.accepts(tag, myF); btn('finv', '🏰', `${myF.name}'na davet et`, ok, why); }
+      else if (myF) { const [ok, why] = G.faction.accepts(tag, myF); btn('finv', '🏰', `${G.ek(myF.name, 'a')} davet et`, ok, why); }
       if (myF && myF.members.has(tag)) { /* ittifak üyeliği sayfadan yönetilir */ }
       else if (D.allied(me, tag)) btn('unally', '✂', 'İttifakı boz', true, 'İlişki ciddi şekilde bozulur.', 'danger');
       else { const [ok, why] = D.acceptAlliance(tag, me); btn('ally', '🤝', 'İttifak teklif et', ok && !mn.overlord, mn.overlord ? 'Vasallar ittifak kuramaz.' : why); }
@@ -90,7 +90,7 @@
           const f = (S.hour - mn.justify.start) / (mn.justify.done - mn.justify.start);
           extra.push(`<div class="dip-war"><div>Savaş gerekçesi hazırlanıyor: ${Math.ceil((mn.justify.done - S.hour) / 24)} gün</div><div class="bar"><div style="width:${f * 100}%"></div></div></div>`);
         } else if (!D.hasCB(me, tag)) {
-          const busy = mn.justify ? `Şu an ${S.nations[mn.justify.target].name}'a karşı gerekçe hazırlanıyor.` : '';
+          const busy = mn.justify ? `Şu an ${G.ek(S.nations[mn.justify.target].name, 'a')} karşı gerekçe hazırlanıyor.` : '';
           const ok = !mn.justify && !mn.overlord && !G.sameRealm(tag, me) && !D.allied(me, tag);
           btn('justify', '📜', `Savaş gerekçesi (${D.justifyDays(me, tag)} gün)`, ok,
             ok ? (n.religion !== mn.religion && D.isNeighbor(me, tag) ? 'Kutsal savaş: daha kısa sürer. İlişki −40.' : 'İlişki −40. Hedef ülke bunu öğrenir.')
@@ -199,7 +199,7 @@
       case 'noaccess': n.accessGranted.delete(me); break;
       case 'grant': mn.accessGranted.add(tag); D.add(me, tag, 15); break;
       case 'revoke': mn.accessGranted.delete(tag); D.add(me, tag, -15); G.evacuateArmies(); break;
-      case 'guarantee': mn.guarantees.add(tag); D.add(me, tag, 25); log(`${n.name}'ın bağımsızlığını garanti ettik.`, 'good'); break;
+      case 'guarantee': mn.guarantees.add(tag); D.add(me, tag, 25); log(`${G.ek(n.name, 'ın')} bağımsızlığını garanti ettik.`, 'good'); break;
       case 'ungarantee': mn.guarantees.delete(tag); D.add(me, tag, -20); break;
       case 'justify': D.startJustify(me, tag); break;
       case 'war': {

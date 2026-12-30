@@ -320,7 +320,7 @@ G.vassal = {};
     if (n.overlord !== lord) return false;
     n.overlord = null; n.tribute = 0.25;
     G.dip.add(lord, tag, 50);
-    G.log(`${G.S.nations[lord].name}, ${n.name}'ı vasallıktan azat etti.`, 'good', [lord, tag]);
+    G.log(`${G.S.nations[lord].name}, ${G.ek(n.name, 'ı')} vasallıktan azat etti.`, 'good', [lord, tag]);
     G.labelsDirty = true; G.mapDirty = true;
     return true;
   };

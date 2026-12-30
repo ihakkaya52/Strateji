@@ -112,6 +112,7 @@ WF.overrun = function (a) {
 WF.daily = function () {
   const S = G.S;
   const atWar = new Set(Object.values(S.nations).filter(n => n.alive && n.enemies.size).map(n => n.tag));
+  const fresh = [];
   WF.reach = {};
   for (const tag of atWar) WF.reach[tag] = WF.supplyNet(tag);
   for (const a of S.armies.slice()) {
@@ -120,7 +121,7 @@ WF.daily = function () {
     const enc = !!net && !WF.supplied(a, net);
     if (enc && !a.encircled) {
       a.encircledSince = S.hour;
-      if (a.tag === S.player) G.log(`${a.name} kuşatıldı! İkmal yolu kesildi; ordu her gün eriyor.`, 'war', [a.tag]);
+      if (a.tag === S.player) fresh.push(a.name);
     }
     a.encircled = enc;
     if (!enc) continue;
@@ -131,6 +132,7 @@ WF.daily = function () {
       G.destroyArmy(a, `${a.name} (${S.nations[a.tag].name}) kuşatmada açlıktan teslim oldu: ${G.fmtNum(a.men)} asker esir düştü.`, null);
     }
   }
+  if (fresh.length) G.log(fresh.length === 1 ? `${fresh[0]} kuşatıldı! İkmal yolu kesildi; ordu her gün eriyor.` : `${fresh.length} ordumuz kuşatıldı! İkmal yolları kesildi; her gün eriyorlar.`, 'war', [S.player]);
   WF.sample();
   // oyuncuyla savaşta olmayanların teslimiyet bayrakları temizlenir
   for (const n of Object.values(S.nations)) {
@@ -173,7 +175,7 @@ WF.offerSurrender = function (tag) {
       { text: 'Teslimiyeti kabul et', sub: `İşgal edilen ${occ} eyalet bize geçer`, action: () => { if (n.alive && n.enemies.has(S.player)) G.capitulate(tag); } },
       { text: 'Reddet: hepsini alacağız', sub: 'Savaş, bütün toprakları işgal edilene kadar sürer', action: () => {
         n.surrenderRefused = true;
-        G.log(`${n.name}'ın teslimiyet teklifini reddettik. Savaş bütün toprakları alınana kadar sürecek.`, 'war', [tag, S.player]);
+        G.log(`${G.ek(n.name, 'ın')} teslimiyet teklifini reddettik. Savaş bütün toprakları alınana kadar sürecek.`, 'war', [tag, S.player]);
       } },
     ]);
 };

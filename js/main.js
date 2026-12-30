@@ -54,6 +54,7 @@
   function startGame(tag) {
     G.rng = G.makeRng((Date.now() % 100000) + 11);   // her yeni oyun farklı zarlarla
     G.initState(tag);
+    G.S.difficulty = U.difficulty || 'normal';
     G.map.selNation = null;
     G.labelsDirty = true;
     U.initGame();
@@ -244,7 +245,7 @@
       else if (r === 'moving') going++;
     }
     if (moved) log(`${dst.name} ${G.fmtNum(moved)} askerle dolduruldu (${G.fmtNum(dst.men)} / ${G.fmtNum(dst.maxMen)}).`, 'good');
-    if (going) log(`${going} ordu ${dst.name}'ya katılmak için yola çıktı.`, 'good');
+    if (going) log(`${going} ordu ${G.ek(dst.name, 'ya')} katılmak için yola çıktı.`, 'good');
     if (!moved && !going) log(`${dst.name} zaten dolu ya da ulaşılamıyor (${G.fmtNum(dst.men)} / ${G.fmtNum(dst.maxMen)}).`, 'war');
     G.selectArmies(sel.filter(a => S.armies.includes(a)), false);
     U.refreshOrdular(); G.mapDirty = true;

@@ -70,6 +70,9 @@ G.initState = function (playerTag) {
       i++;
     }
     n.armyTarget = i;
+    // başlangıç ordusu geleneğimizdir: bozkır devletleri topraklarından fazlasını silah altında tutar
+    n.limitBase = Math.max(0, G.nationStats(n.tag).men * 1.05 - G.forceLimit(n.tag));
+    n._fl.v = '';
   }
 
   // 1040: Dandanakan'ın ardından Selçuklu-Gazneli savaşı sürüyor; Gazneli ordusu dağınık
@@ -209,6 +212,19 @@ G.bolukler = a => {
   return out;
 };
 
+// Asker sınırı: ülkenin besleyebileceği ordu. Aşılabilir ama maaşlar katlanır, yeni ordu toplanamaz.
+G.forceLimit = function (tag) {
+  const S = G.S, n = S.nations[tag];
+  if (!n) return 0;
+  const v = G.ownVer + '|' + (S.hour / 24 | 0);
+  if (n._fl && n._fl.v === v) return n._fl.x;
+  let w = 0;
+  for (const p of G.provsOf(tag)) if (p.ctrl === tag) w += p.kind === 'capital' ? 6 : p.kind === 'city' ? 2.4 : 0.9;
+  const x = Math.round((7000 + w * 620 + (n.limitBase || 0)) * (n.limitMult ?? 1) * (1 + (n.capBonus || 0) / 12000));
+  Object.defineProperty(n, '_fl', { value: { v, x }, configurable: true, enumerable: false, writable: true });
+  return x;
+};
+
 G.monthlyManpower = function (tag) {
   let m = 0;
   for (const p of G.S.provinces) {
@@ -297,7 +313,7 @@ G.declareWar = function (a, b, silent) {
   if (dip) dip.onWar(a, b, A, B);
   if (!silent) {
     const joined = [...A, ...B].filter(t => t !== a && t !== b).map(t => S.nations[t].name);
-    G.log(`${na.name}, ${nb.name}'a savaş ilan etti!` + (joined.length ? ` (${joined.join(', ')} da savaşa girdi)` : ''),
+    G.log(`${na.name}, ${G.ek(nb.name, 'a')} savaş ilan etti!` + (joined.length ? ` (${joined.join(', ')} da savaşa girdi)` : ''),
       'war', [...A, ...B]);
   }
   G.mapDirty = true; G.labelsDirty = true;
@@ -436,7 +452,7 @@ G.peaceTerms = function (me, tag, terms) {
   let gold = 0;
   if (terms.gold && nb.gold > 0) { gold = Math.floor(nb.gold / 2); nb.gold -= gold; nm.gold += gold; }
   const parts = [];
-  if (n) parts.push(`${n} il ${nm.name}'a geçti`);
+  if (n) parts.push(`${n} il ${G.ek(nm.name, 'a')} geçti`);
   if (gold) parts.push(`${gold} altın tazminat ödendi`);
   if (terms.vassal) parts.push(`${nb.name} ${nm.name} tacının vasalı oldu`);
   for (const ids of Object.values(vgroups)) {

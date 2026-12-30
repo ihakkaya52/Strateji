@@ -32,8 +32,8 @@ Kurulum gerekmez. `index.html` dosyasını tarayıcıda açmanız yeterli.
 ## Başlangıç ekranı ve tarihî krallıklar
 
 - Başlangıç ekranında yalnızca kendine özel tarihî odak ağacı olan krallıklar var: **Büyük Selçuklu**, **İngiltere**,
-  **Bizans**, **Fâtımî Halifeliği**, **Abbâsî Halifeliği** (konusu: Abbâsîlerin yükselişi), **Kutsal Roma İmparatorluğu**
-  ve **Papalık** (konusu: Yatırım Kavgası; Sutri, Worms, Canossa, Clermont). Diğer bütün krallıklar "Haritadan başka bir krallık seç" ile oynanabilir (ortak odak ağacı).
+  **Bizans**, **Fâtımî Halifeliği**, **Abbâsî Halifeliği** (konusu: Abbâsîlerin yükselişi), **Kutsal Roma İmparatorluğu**,
+  **Fransa**, **Normandiya**, **Kiev Rus'u**, **Song** ve **Papalık** (konusu: Yatırım Kavgası; Sutri, Worms, Canossa, Clermont). Diğer bütün krallıklar "Haritadan başka bir krallık seç" ile oynanabilir (ortak odak ağacı).
 - Bir krallığa tıklayınca menü sola kayar, sağda profili açılır: hükümdar ve becerileri, özellikleri, veliaht, din,
   kültür, başkent, geçmiş, tarihî hedefler, alternatif yollar, rakipler ve dostlar. Çift tıklama ya da sağ alttaki
   **Başla** düğmesi oyunu başlatır.
@@ -99,6 +99,30 @@ Kurulum gerekmez. `index.html` dosyasını tarayıcıda açmanız yeterli.
   ilhaktan %40 ucuzdur. Düşmanın tamamını vasal yapmak ve tazminat da istenebilir.
 - Odak ağacıyla bağlı: Sakson ayaklanması (1073), Sakson haklarını tanımak, Papa'nın aforozu (vasalların sadakati düşer),
   Canossa (aforoz kalkar) ve karşı kral Rudolf (Svabya ve sadakatsiz dükler imparatora başkaldırır).
+
+## Zorluk, ekonomi ve canlı rakipler
+- **Zorluk:** Kolay / Normal / Zor, başlangıç ekranından. Gelirinizi, komşuların sabrını ve koalisyonların gücünü değiştirir.
+- **Büyüyen giderler:** Yönetim gideri il sayısıyla, bina fiyatı bina sayısıyla artar; altı aylık geliri aşan hazine sarayda israf olur.
+  **Asker sınırını** aşan askerin maaşı dört kattır. Borç altı aylık gelire dayanırsa ülke iflas eder.
+- **Tehdit:** Fetihler komşuların gözünde tehdidinizi artırır. Tehdit, uzun barış ve dolu hazine koalisyon doğurur; önce uyarı gelir.
+- **Tarihî yükselişler** (taraflar yapay zekâdaysa): İsfahan 1051, Bağdat 1055, Malazgirt 1071 ve Rûm Sultanlığı, Atsız 1076,
+  Salerno 1077, Melikşah'ın ölümü 1092. Bizans sizdeyse Malazgirt gerçek bir savaştır.
+
+## Kararlı olaylar
+- Tarihî olayların 2–3 seçeneği var; bedeli ve kazancı düğmenin altında yazar. Ayrıca 30'dan fazla tekrar eden olay
+  (kıtlık, salgın, saray entrikası, vasal dileği, sınır kavgası…) ortalama sekiz ayda bir gelir. Bazı etkiler süreli, bazıları şansa bağlıdır.
+
+## Yeni oyuncu
+- **İlk adımlar** kartı ilk yılın yedi görevini gösterir. Üst çubuğun altındaki simgeler ilgi bekleyen işlerdir (boş odak, boş araştırma,
+  isyan eşiği, kuşatılan ordu…); tıklayınca ilgili yere götürür. **F1 / H:** Yardım sayfası.
+- Olaylar sayfası sekmelidir (Bizim, Savaş, Diplomasi, Dünya); haber balonlarının sıklığı ayarlanabilir.
+
+## Derinlik
+- **Vasal oyuncu:** Vasallar sayfasındaki bağımsızlık yolu: barışla isteme, gizli destekçi bulma, bağımsızlık savaşı.
+- **Seçimli imparatorluk:** Kutsal Roma tahtını prensler sadakatlerine göre oylar; çoğunluk yoksa taht karışır.
+- **Komutanlar** yaşlanır, savaşta ya da ecelle ölür; halefleri tecrübelerinin bir kısmını taşır.
+- **Kış ve yıpranma:** Yabancı topraktaki ordular kuzey ve dağ kışında, çölde ve kalabalık yığıldığında her gün erir.
+- Yapay zekâ barışta vasal kurar, küçük komşuları himayesine alır, eski ve sadık vasalları ilhak eder.
 
 ## Şu an oyunda olanlar (1. sürüm)
 

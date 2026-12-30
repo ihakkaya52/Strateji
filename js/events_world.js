@@ -69,6 +69,75 @@
   };
 
   const EV = [
+    // ------------------------------------------------------------ Selçuklu yükselişi (iki taraf da yapay zekâdaysa)
+    { id: 'isfahan', date: at(1051, 5, 10), title: 'Tuğrul Bey İsfahan\'da',
+      cond: () => alive('SEL') && !isPlayer('SEL') && !N('SEL').overlord && own('SEL').length >= 8 && ['KAK', 'ZIY'].some(t => alive(t) && !isPlayer(t) && !G.sameRealm(t, 'SEL')),
+      text: 'Bir yıl süren kuşatmanın ardından İsfahan kapılarını Tuğrul Bey\'e açtı. Kâkûyîler ve Ziyârîler artık sultana bağlı; Irak-ı Acem Selçukluların. Sırada Bağdat var.',
+      who: ['SEL', 'KAK', 'ZIY', 'BUY', 'RAV', 'ABB', 'GAZ'],
+      effect: () => {
+        for (const t of ['KAK', 'ZIY']) if (alive(t) && !isPlayer(t)) { if (G.atWar('SEL', t)) G.makePeace('SEL', t, false, ''); if (!G.sameRealm(t, G.S.player)) cede(t, 'SEL'); }
+        if (alive('RAV') && !isPlayer('RAV') && !N('RAV').overlord && !N('RAV').enemies.size) { N('RAV').overlord = 'SEL'; N('RAV').loyalty = 60; N('RAV').vassalSince = G.S.hour; }
+        G.labelsDirty = true;
+      } },
+    { id: 'bagdat', date: at(1055, 12, 18), title: 'Tuğrul Bey Bağdat\'ta',
+      cond: () => alive('SEL') && !isPlayer('SEL') && !N('SEL').overlord && own('SEL').length >= 12 && alive('BUY') && !isPlayer('BUY') && !(N('BUY').overlord === G.S.player),
+      text: 'Tuğrul Bey Bağdat\'a girdi. Büveyhî hâkimiyeti sona erdi, son emîr zincire vuruldu. Halife el-Kâim, Tuğrul Bey\'e "Doğunun ve Batının Sultanı" unvanını verdi.',
+      who: ['SEL', 'BUY', 'ABB', 'FAT', 'BYZ', 'GAZ', 'MIR', 'UKA'],
+      effect: () => {
+        if (G.atWar('SEL', 'BUY')) G.makePeace('SEL', 'BUY', false, '');
+        for (const v of G.vassalsOf('BUY')) { if (isPlayer(v)) { N(v).overlord = null; continue; } N(v).overlord = 'SEL'; N(v).loyalty = 60; N(v).vassalSince = G.S.hour; }
+        cede('BUY', 'SEL');
+        const s = N('SEL'); s.stability = Math.min(100, (s.stability ?? 60) + 10); s.gold += 200; s.armyTarget += 4;
+        armies('SEL', 3, 10000, null, 'Sultanın Türkmenleri');
+        G.labelsDirty = true;
+      } },
+    { id: 'malazgirt', date: at(1071, 8, 26), title: 'Malazgirt',
+      cond: () => alive('SEL') && !isPlayer('SEL') && alive('BYZ') && own('SEL').length >= 20 && !G.sameRealm('SEL', 'BYZ') && (isPlayer('BYZ') || own('BYZ').some(p => p.x > 32 && p.x < 44 && G.unprojLat(p.y) > 36 && G.unprojLat(p.y) < 42)) && !alive('RUM'),
+      text: 'Sultan Alp Arslan, Malazgirt ovasında beyaz elbisesini giydi: "Şehit olursam kefenim budur." Bozkır taktiğiyle dağılan Bizans saflarının ortasında Anadolu\'nun kaderi yazılıyor.',
+      who: ['SEL', 'BYZ', 'FAT', 'ABB', 'PAP', 'HRE', 'KIE'],
+      effect: () => {
+        if (isPlayer('BYZ')) {
+          // oyuncunun Bizans'ı: savaş gerçekten yapılır
+          armies('SEL', 5, 12000, null, 'Alp Arslan\'ın Ordusu'); N('SEL').atkMult += 0.08; war('SEL', 'BYZ'); return;
+        }
+        for (const a of G.S.armies) if (a.tag === 'BYZ') a.men = Math.round(a.men * 0.7);
+        N('BYZ').stability = Math.max(0, (N('BYZ').stability ?? 60) - 25);
+        const B = N('BYZ'), list = own('BYZ').filter(p => p.x > 30.5 && p.x < 46 && G.unprojLat(p.y) > 36.3 && G.unprojLat(p.y) < 41 && p.id !== B.capital);
+        if (G.atWar('SEL', 'BYZ')) G.makePeace('SEL', 'BYZ', false, '');
+        if (list.length < 3) return;
+        const def = { name: 'Anadolu Selçuklu Sultanlığı', color: '#4f9a86', major: false, ruler: 'Süleyman Şah', religion: 'sunni', group: 'turk_bozkir' };
+        const R = G.addNation('RUM', def);
+        for (const p of list) { G.transferProvince(p.id, 'RUM'); p.core = 'RUM'; p.unrest = 10; p.conquered = G.S.hour; }
+        const cap = list.find(p => p.name === 'İkonion') || list.find(p => p.kind !== 'rural') || list[0];
+        R.capital = cap.id; R.culture = 'oguz'; R.cultPolicy = 'ilimli'; R.assims = []; R.assimilators = 1; R.manpower = 25000; R.gold = 200; R.stability = 60;
+        R.overlord = 'SEL'; R.loyalty = 65; R.vassalSince = G.S.hour; R.atkMult += 0.1;
+        G.tech.init(); G.evacuateArmies(); armies('RUM', 4, 10000, cap.id, 'Uç Beyleri'); G.command.organize('RUM');
+        R.truces.BYZ = B.truces.RUM = B.truces.SEL = N('SEL').truces.BYZ = G.S.hour + 6 * 365 * 24;
+        G.labelsDirty = true;
+      } },
+    { id: 'atsiz', date: at(1076, 6, 1), title: 'Atsız Kudüs\'te',
+      cond: () => alive('SEL') && !isPlayer('SEL') && alive('FAT') && !isPlayer('FAT') && own('SEL').length >= 25 && byName('Kudüs') && byName('Kudüs').owner === 'FAT',
+      text: 'Türkmen beyi Atsız Dımaşk\'ı ve Kudüs\'ü Fâtımîlerden aldı; hutbe artık Abbâsî halifesi ve Selçuklu sultanı adına okunuyor. Batılı hacılar yolların güvensizliğinden yakınıyor.',
+      who: ['SEL', 'FAT', 'ABB', 'BYZ', 'PAP', 'MIR'],
+      effect: () => { cede('FAT', 'SEL', ['Kudüs', 'Remle', 'Taberiye', 'Akka', 'Dımaşk', 'Humus', 'Baalbek', 'Kerek']); } },
+    { id: 'salerno', date: at(1077, 12, 13), title: 'Salerno Normanların',
+      cond: () => alive('NRM') && !isPlayer('NRM') && ['SAL', 'BEN', 'NAP'].some(t => alive(t) && !isPlayer(t) && !G.sameRealm(t, G.S.player)),
+      text: 'Son Lombard prensi Gisulf, kayınbiraderi Robert Guiscard\'a teslim oldu. Salerno, güney İtalya\'daki Norman devletinin parlak başkenti olacak.',
+      who: ['NRM', 'SAL', 'BEN', 'NAP', 'PAP', 'BYZ'],
+      effect: () => {
+        for (const t of ['SAL', 'BEN', 'NAP']) if (alive(t) && !isPlayer(t) && !G.sameRealm(t, G.S.player)) cede(t, 'NRM');
+        armies('NRM', 2, 10000, null, 'Guiscard\'ın Şövalyeleri'); G.labelsDirty = true;
+      } },
+    { id: 'meliksah', date: at(1092, 11, 19), title: 'Melikşah Öldü',
+      cond: () => alive('SEL') && !isPlayer('SEL') && own('SEL').length >= 25,
+      text: 'Nizâmülmülk\'ün hançerlenmesinden otuz beş gün sonra Sultan Melikşah da öldü. Şehzadeler tahta yürüyor, atabegler ve uç beyleri kendi başlarına hüküm sürüyor. Selçuklu birliği çözülüyor.',
+      who: ['SEL', 'RUM', 'BYZ', 'ABB', 'FAT', 'GAZ', 'KHA', 'PAP'],
+      effect: () => {
+        const s = N('SEL'); s.stability = Math.max(0, (s.stability ?? 60) - 30); s.atkMult -= 0.1;
+        for (const a of G.S.armies) if (a.tag === 'SEL') a.men = Math.round(a.men * 0.7);
+        for (const v of G.vassalsOf('SEL')) if (v === 'RUM' || G.rng() < 0.5) { N(v).overlord = null; G.log(`${N(v).name} bağımsızlığını ilan etti.`, 'info', ['SEL', v]); }
+        G.labelsDirty = true;
+      } },
     // ------------------------------------------------------------ İskandinavya ve Britanya
     { id: 'hardrada', date: at(1047, 10, 25), title: 'Harald Hardrada Norveç Tahtında',
       cond: () => alive('NOR'),

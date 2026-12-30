@@ -46,7 +46,7 @@ G.score = {};
     if (i < 5) return ['Büyük Güç', `Dünyanın en güçlü beş devletinden birisiniz (${i + 1}. sıra).`];
     if (g >= 1.6) return ['Yükselen Yıldız', `Gücünüz 1040'tan bu yana ${g.toFixed(1)} katına çıktı.`];
     if (g >= 0.95) return ['Ayakta Kalan', 'Fırtınalı bir yüzyılı toprak kaybetmeden atlattınız.'];
-    return ['Gerileyen Devlet', `Gücünüz 1040'taki düzeyinin %${Math.round(g * 100)}'ine indi.`];
+    return ['Gerileyen Devlet', `Gücünüz 1040'taki düzeyinin %${Math.round(g * 100)} kadarına indi.`];
   };
 
   // ------------------------------------------------------------ sayfa

@@ -235,7 +235,7 @@ G.stepBattles = function () {
     }
     // sonuçlar
     for (const d of def) {
-      if (d.men < 500) { G.destroyArmy(d, `${d.name} (${S.nations[d.tag].name}) ${tp.name}'da yok edildi.`, tag); continue; }
+      if (d.men < 500) { G.destroyArmy(d, `${d.name} (${S.nations[d.tag].name}) ${G.ek(tp.name, 'da')} yok edildi.`, tag); continue; }
       if (d.org <= 0) G.retreat(d, tag);
     }
     for (const a of atk) {
@@ -443,7 +443,7 @@ G.captureProvince = function (p, tag, arr) {
   for (const a of arr) a.besieging = false;
   if (p.kind !== 'rural' || tag === S.player || old === S.player) {
     const verb = p.owner === tag ? 'geri aldı' : 'ele geçirdi';
-    G.log(`${S.nations[tag].name} ${p.fort ? `${p.name} kalesini` : `${p.name}'ı`} ${verb}.`, tag === S.player ? 'good' : 'war', [tag, old]);
+    G.log(`${S.nations[tag].name} ${p.fort ? `${p.name} kalesini` : `${G.ek(p.name, 'ı')}`} ${verb}.`, tag === S.player ? 'good' : 'war', [tag, old]);
   }
   if (wasCapital) G.checkCapitulation(old);
 };
@@ -530,11 +530,14 @@ G.spawnPoint = function (tag) {
   return c ? c.id : null;
 };
 
+// asker sınırının onda bir üstüne kadar yeni ordu toplanabilir
+G.canRecruit = tag => G.nationStats(tag).men + (G.S.nations[tag].queue.length + 1) * G.RECRUIT_COST <= Math.max(16000, G.forceLimit(tag) * 1.1);
 G.recruit = function (tag) {
   const S = G.S, n = S.nations[tag];
-  if (n.manpower < G.RECRUIT_COST || n.gold < G.econ.RECRUIT_GOLD) return false;
+  const cost = G.econ.recruitGold(tag);
+  if (n.manpower < G.RECRUIT_COST || n.gold < cost || !G.canRecruit(tag)) return false;
   n.manpower -= G.RECRUIT_COST;
-  n.gold -= G.econ.RECRUIT_GOLD;
+  n.gold -= cost;
   n.queue.push({ done: S.hour + G.RECRUIT_DAYS * 24 });
   return true;
 };
@@ -548,7 +551,7 @@ G.monthly = function () {
       n.manpower += mp * (1 - n.tribute);
       S.nations[n.overlord].manpower += mp * n.tribute;
     } else n.manpower += mp;
-    const cap = mp * 24 + 20000;
+    const cap = mp * 10 + 12000;
     if (n.manpower > cap) n.manpower = cap;
   }
   G.trade.monthly();

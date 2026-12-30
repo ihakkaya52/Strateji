@@ -36,6 +36,28 @@ G.NAMES = {
   afrika: ['Basil', 'Giorgios', 'Salomon', 'Dunama', 'Tunka', 'Mansa', 'Kossoi', 'Hume', 'Zakaria'],
 };
 
+// Ad havuzları: [adlar, ikinci adlar, birleştirme]
+const sp = (a, b) => `${a} ${b}`;
+G.NAME_COMBO = {
+  turk_bozkir: [['Alp', 'Er', 'Kutlu', 'Tutuk', 'Bars', 'Kara', 'Ak', 'Boz', 'Demir', 'Sungur', 'Bek', 'İl', 'Bay', 'Kün'], ['Tegin', 'Buğa', 'Arslan', 'Tarkan', 'Apa', 'Togan', 'Sagun', 'İnal', 'Çor', 'Börü', 'Tay', 'Begçur'], sp],
+  turk_yerlesik: [['Alp', 'Kutlu', 'Altun', 'Gümüş', 'Ay', 'Sungur', 'Kara', 'Ak'], ['Tegin', 'Buğa', 'Hacib', 'Tarkan', 'Beg', 'Sübaşı', 'Togan'], sp],
+  iran: [['Ebû Nasr', 'Mihr', 'Şapur', 'İsfendiyâr', 'Keyhüsrev', 'Zâl', 'Bîjen', 'Gîv', 'Sâm', 'Pîrûz', 'Deylem'], ['Rüstem', 'Merzbân', 'Behram', 'Kâkûye', 'Bâvend', 'Şirzâd', 'Ferruh', 'Hüsrev'], (a, b) => `${a} b. ${b}`],
+  arap: [['Ali', 'Hasan', 'Ahmed', 'Muhammed', 'İbrahim', 'Sâbit', 'Nasr', 'Fadl', 'Abdullah', 'Hâlid', 'Müferric', 'Selâme'], ['Mirdâs', 'Cerrâh', 'Hamdân', 'Mansûr', 'Müseyyeb', 'Dübeys', 'Sinân', 'Tarif', 'Uleyyân', 'Bedr'], (a, b) => `${a} b. ${b}`],
+  berberi: [['Ali', 'Ömer', 'Mûsâ', 'Yûsuf', 'İbrahim', 'Bâdîs', 'Habbûs', 'Yedder', 'Seyr'], ['Zîrî', 'Hammâd', 'Tâşfîn', 'Yâsîn', 'Mâksen', 'Atıyye', 'Yefren', 'Temîm'], (a, b) => `${a} b. ${b}`],
+  bizans: [['Ioannes', 'Konstantinos', 'Theodoros', 'Nikephoros', 'Bardas', 'Leon', 'Manuel', 'Alexios', 'Georgios', 'Stephanos', 'Mikhael', 'Eustathios'], ['Phokas', 'Skleros', 'Argyros', 'Dalassenos', 'Ouranos', 'Melissenos', 'Kourkouas', 'Taronites', 'Palaiologos', 'Synadenos', 'Vatatzes', 'Aspietes', 'Khrysaphios'], sp],
+  latin: [['Guillaume', 'Robert', 'Heinrich', 'Otto', 'Hugo', 'Fulk', 'Arnulf', 'Dietrich', 'Ugo', 'Alberto', 'Pedro', 'García', 'Ordoño', 'Gui', 'Enguerrand', 'Adalbert'], ['Uzun', 'Kızıl', 'Cesur', 'Sakallı', 'Kara', 'Demirkol', 'Genç', 'Sert', 'Dindar', 'Kurnaz'], (a, b) => `${b} ${a}`],
+  iskandinav: [['Harald', 'Sigurd', 'Orm', 'Tore', 'Finn', 'Magnus', 'Arne', 'Toke', 'Skuli', 'Eystein', 'Halfdan'], ['Ulfsson', 'Arnesson', 'Eiriksson', 'Thorkelsson', 'Haraldsson', 'Ketilsson', 'Gudrødsson', 'Ormsson'], sp],
+  anglosakson: [['Eadwine', 'Morcar', 'Osbeorn', 'Æthelstan', 'Wulfstan', 'Osgod', 'Eadnoth', 'Wulfnoth'], ['Godwinson', 'Leofricson', 'Siwardson', 'Clapa', 'Stallere', 'Cild'], sp],
+  kelt: [['Domnall', 'Aed', 'Cellach', 'Bleddyn', 'Iorwerth', 'Maredudd', 'Lulach', 'Echmarcach'], ['mac Aeda', 'mac Briain', 'ap Rhys', 'ap Owain', 'mac Donnchada', 'ap Cadwgan'], sp],
+  slav: [['Yaropolk', 'Svyatoslav', 'Ostromir', 'Kazimierz', 'Jaromír', 'Krešimir', 'Boris', 'Gleb', 'Çudin', 'Mikula', 'Radim'], ['Ostromiriç', 'Yaroslaviç', 'Mstislaviç', 'Dobriniç', 'Vsevolodiç', 'Bořivojiç', 'Sudislaviç', 'Tvorimiriç'], sp],
+  kafkas: [['Abas', 'Ashot', 'Vasak', 'Apirat', 'Kvirike', 'David', 'Rati', 'Sumbat', 'Hasan', 'Tornik'], ['Pahlavuni', 'Orbeli', 'Artsruni', 'Bagvaşi', 'Mamikonyan', 'Siuni', 'Abuletisdze'], sp],
+  hint: [['Vijaya', 'Chandra', 'Deva', 'Bhima', 'Lakshma', 'Govinda', 'Hari', 'Madana', 'Rama', 'Nara'], ['pala', 'varman', 'simha', 'deva', 'raja', 'ditya', 'sena'], (a, b) => a + b],
+  cin: [['Wang', 'Li', 'Zhao', 'Yang', 'Cao', 'Guo', 'Shi', 'Xia', 'Gao', 'Xu', 'Liu', 'Yelü', 'Xiao'], ['Deyong', 'Shouzhong', 'Yanchao', 'Jishun', 'Wenbao', 'Huaide', 'Zhigao', 'Renmei', 'Tingzan', 'Congxun'], sp],
+  dogu_asya: [['Minamoto no', 'Taira no', 'Abe no', 'Kiyohara no', 'Fujiwara no', 'Tachibana no'], ['Yoshiie', 'Masahira', 'Munetō', 'Iehira', 'Korehira', 'Tsunekiyo', 'Yorinobu', 'Sadahira'], sp],
+  gdasya: [['Jaya', 'Surya', 'Raja', 'Indra', 'Wijaya', 'Dharma', 'Sri'], ['varman', 'vikrama', 'raja', 'deva', 'negara', 'kusuma'], (a, b) => a + b],
+  afrika: [['Yakub', 'Merkurios', 'Zakharias', 'Hawa', 'Selma', 'Biri', 'Arki', 'Kaya', 'Tekle'], ['Dunama', 'Hume', 'Magha', 'Haymanot', 'Kallo', 'Bakoy', 'Mariam'], sp],
+};
+
 G.SHIP_NAMES = {
   iskandinav: ['Ormen', 'Trana', 'Visund', 'Gullbringa', 'Sjøhest', 'Ravnen', 'Dreki', 'Bølgeulv', 'Haukr'],
   anglosakson: ['Sæhengest', 'Wægflota', 'Brimhengest', 'Ýþlida', 'Sæwudu', 'Merehus'],
@@ -68,6 +90,9 @@ G.nameFor = function (tag, kind = 'person') {
       slav: 'latin', kafkas: 'bizans', afrika: 'arap' }[group]] || G.SHIP_NAMES.latin;
     return G.pick(list);
   }
+  // yarı yarıya tanınmış adlar, yarı yarıya ad + baba adı / aile adı / lakap: geniş ve tekrarsız bir havuz
+  const combo = G.NAME_COMBO[group];
+  if (combo && G.rng() < 0.5) return combo[2](G.pick(combo[0]), G.pick(combo[1]));
   return G.pick(G.NAMES[group] || G.NAMES.latin);
 };
 
@@ -80,8 +105,8 @@ G.makeLeader = function (tag, naval) {
   G.usedNames ||= {};
   const used = (G.usedNames[tag] ||= new Set());
   let name = G.nameFor(tag);
-  for (let i = 0; i < 12 && used.has(name); i++) name = G.nameFor(tag);
-  if (used.has(name)) name = `${name} ${['II', 'III', 'IV', 'V'][Math.floor(G.rng() * 4)]}`;
+  for (let i = 0; i < 60 && used.has(name); i++) name = G.nameFor(tag);
+  if (used.has(name)) for (const no of ['Genç ', 'Uzun ', 'Kara ', 'Tek Gözlü ', 'Topal ', 'Yaşlı ', 'Kızıl ']) if (!used.has(no + name)) { name = no + name; break; }
   used.add(name);
   return { name, skill: G.clamp(skill, 1, 5), trait };
 };

@@ -116,13 +116,13 @@ G.stab = {};
       if (!armies && months > 4) {
         // isyan bastırıldı
         for (const p of S.provinces) if (p.owner === n.tag) { p.owner = n.rebelAgainst; p.ctrl = n.rebelAgainst; p.siege = null; p.unrest = 30; p.lastOwner = p.owner; }
-        G.log(`${n.name} bastırıldı; topraklar yeniden ${lord.name}'a bağlandı.`, n.rebelAgainst === S.player ? 'good' : 'info', [n.tag, n.rebelAgainst]);
+        G.log(`${n.name} bastırıldı; topraklar yeniden ${G.ek(lord.name, 'a')} bağlandı.`, n.rebelAgainst === S.player ? 'good' : 'info', [n.tag, n.rebelAgainst]);
         G.makePeace(n.rebelAgainst, n.tag, false, '');
         G.checkElimination();
         G.labelsDirty = true; G.mapDirty = true;
       } else if (months > 36) {
         n.rebel = false;
-        G.makePeace(n.tag, n.rebelAgainst, true, `${n.name} ${lord.name}'a karşı direnişini sürdürdü ve bağımsızlığını kabul ettirdi.`);
+        G.makePeace(n.tag, n.rebelAgainst, true, `${n.name} ${G.ek(lord.name, 'a')} karşı direnişini sürdürdü ve bağımsızlığını kabul ettirdi.`);
       }
     }
   };

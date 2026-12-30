@@ -104,7 +104,7 @@ D.startJustify = function (a, b) {
   if (na.justify || D.hasCB(a, b) || na.overlord) return false;
   na.justify = { target: b, done: S.hour + D.justifyDays(a, b) * 24, start: S.hour };
   D.add(a, b, -40);
-  G.log(`${na.name}, ${S.nations[b].name}'a karşı savaş gerekçesi hazırlıyor.`, 'war', [a, b]);
+  G.log(`${na.name}, ${G.ek(S.nations[b].name, 'a')} karşı savaş gerekçesi hazırlıyor.`, 'war', [a, b]);
   return true;
 };
 
@@ -164,8 +164,8 @@ D.daily = function () {
       n.justify = null;
       if (S.nations[t] && S.nations[t].alive) {
         n.claims.add(t);
-        if (n.tag === S.player) G.ui.notify(`${S.nations[t].name}'a karşı savaş gerekçemiz hazır. Artık savaş ilan edebiliriz.`);
-        else G.log(`${n.name}, ${S.nations[t].name}'a karşı savaş gerekçesi kazandı.`, 'war', [n.tag, t]);
+        if (n.tag === S.player) G.ui.notify(`${G.ek(S.nations[t].name, 'a')} karşı savaş gerekçemiz hazır. Artık savaş ilan edebiliriz.`);
+        else G.log(`${n.name}, ${G.ek(S.nations[t].name, 'a')} karşı savaş gerekçesi kazandı.`, 'war', [n.tag, t]);
       }
     }
   }
@@ -221,7 +221,7 @@ D.aiMonthly = function () {
       if (small.length) {
         n.guarantees.add(small[0]);
         D.add(n.tag, small[0], 25);
-        G.log(`${n.name}, ${S.nations[small[0]].name}'ın bağımsızlığını garanti etti.`, 'info', [n.tag, small[0]]);
+        G.log(`${n.name}, ${G.ek(S.nations[small[0]].name, 'ın')} bağımsızlığını garanti etti.`, 'info', [n.tag, small[0]]);
       }
     }
     // geçiş hakkı: müttefik olmayan ama dost komşulara

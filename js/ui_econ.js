@@ -55,7 +55,7 @@
         <button data-cancel="${i}" title="İptal (altın geri verilmez)">✕</button></div>`;
     }).join('');
     const quick = Object.entries(EC.BUILD).map(([k, B]) =>
-      `<button data-quick="${k}" ${n.gold < B.gold ? 'disabled' : ''} title="${G.fmtNum(B.cost)} puan, ${B.gold} altın">${B.icon} ${B.name}</button>`).join('');
+      `<button data-quick="${k}" ${n.gold < EC.price(tag, k) ? 'disabled' : ''} title="${G.fmtNum(B.cost)} puan, ${EC.price(tag, k)} altın">${B.icon} ${B.name}</button>`).join('');
 
     const lines = EC.TYPES.map(t => {
       const E = G.EQUIP[t], k = n.lineTotals[t];
@@ -94,10 +94,10 @@
       <div class="prod-col">
         <h3>Hazine <span class="muted">· ${G.fmtNum(n.gold)} altın</span></h3>
         ${brow('Vergiler', b.tax)}${brow('Ticari ürünler', b.trade)}${brow('Ticaret yolları', b.routes || 0)}${brow('Madenler', b.mines)}${brow('Tarım', b.farms)}
-        ${brow('Ordunun maaşı', b.army, true)}${brow('Garnizonlar', b.garrison, true)}
+        ${brow('Ordunun maaşı', b.army, true)}${brow('Garnizonlar', b.garrison, true)}${brow('Yönetim', b.admin, true)}${brow('Bina bakımı', b.works, true)}${b.court > 0.05 ? brow('Saray israfı', b.court, true) : ''}
         <div class="mod" style="border-top:1px solid #4a3f2b;margin-top:4px;padding-top:4px"><span><b>Aylık net</b></span>
           <b style="color:${b.net >= 0 ? '#9ad07a' : '#ff8a6a'}">${b.net >= 0 ? '+' : ''}${g1(b.net)}</b></div>
-        <div class="muted small" style="margin-top:6px">Altın; inşaat, yeni ordu (${EC.RECRUIT_GOLD} altın) ve gemi için harcanır.
+        <div class="muted small" style="margin-top:6px">Altın; inşaat, yeni ordu (${EC.recruitGold(tag)} altın) ve gemi için harcanır.
           Hazine eksiye düşerse ordunun morali bozulur. Gelir için atölyeleri ticari ürüne ayırın, maden ve çiftlik kurun.</div>
       </div>`;
 
@@ -149,9 +149,9 @@
   const buildBtn = (p, kind, label) => {
     const S = G.S, B = EC.BUILD[kind];
     const [ok, why] = EC.canBuild(S.player, p, kind);
-    const poor = S.nations[S.player].gold < B.gold;
+    const poor = S.nations[S.player].gold < EC.price(S.player, kind);
     return `<button data-build="${kind}" ${ok && !poor ? '' : 'disabled'}
-      title="${G.esc(!ok ? why : poor ? 'Yeterli altın yok' : `${G.fmtNum(B.cost)} inşaat puanı · ${B.gold} altın`)}">${B.icon} ${label || B.name + ' inşa et'} <span class="muted">(${B.gold} altın)</span></button>`;
+      title="${G.esc(!ok ? why : poor ? 'Yeterli altın yok' : `${G.fmtNum(B.cost)} inşaat puanı · ${EC.price(S.player, kind)} altın`)}">${B.icon} ${label || B.name + ' inşa et'} <span class="muted">(${EC.price(S.player, kind)} altın)</span></button>`;
   };
 
   U.refreshProvince = function () {

@@ -139,6 +139,7 @@
     if (a.fleet != null) return ['⛵', 'Gemide'];
     if (a.retreating) return ['↩', 'Bozgun, geri çekiliyor'];
     if (a.encircled) return ['⚠', 'Kuşatıldı! İkmal yolu kesik'];
+    if (a.attr) return ['❄', `Yıpranıyor: ${a.attr}`];
     if (a.transport != null && N.fleet(a.transport)) return ['⚓', 'Gemiye binmeyi bekliyor'];
     if (a.attacking != null) return ['⚔', `Saldırıyor: ${P[a.attacking].name}`];
     if (a.besieging && G.atWar(a.tag, P[a.prov].ctrl)) return ['♜', `Kuşatıyor: ${P[a.prov].name}`];
@@ -201,7 +202,7 @@
       return `<div class="ap-cmd">
         <div class="ap-k">${G.esc(one.name)}</div>
         <div class="ap-gname">${G.esc(g.name)} <span class="stars">${stars(g.skill)}</span></div>
-        <div class="ap-sub">${traitHtml(g.trait)}${g.skill < 5 ? ` <span class="muted">tecrübe %${Math.round((g.xp || 0) / (60 * g.skill) * 100)}</span>` : ''}</div>
+        <div class="ap-sub">${traitHtml(g.trait)} <span class="muted">${G.depth.ageOf(g)} yaşında</span>${g.skill < 5 ? ` <span class="muted">tecrübe %${Math.round((g.xp || 0) / (60 * g.skill) * 100)}</span>` : ''}</div>
         <div class="ap-status">${ic} ${G.esc(st)}</div></div>`;
     })() : `<div class="ap-cmd"><div class="ap-k">${sel.length} ordu seçili</div>
         ${sel.map(a => `<div class="ap-mini" data-only="${a.id}"><span>${G.esc(a.name)}</span><span class="muted">${G.esc(a.general.name)}</span><b>${G.fmtK(a.men)}</b><span>${statusOf(a)[0]}</span></div>`).join('')}</div>`;
@@ -236,7 +237,7 @@
         <button id="btn-army-stop" title="Yürüyüşü ve saldırıyı durdur">✋ Dur</button>
         ${one ? '<button id="btn-army-split" title="Orduyu ikiye böl; yeni yarıya yeni komutan atanır">✂ Böl</button>' : ''}
         ${sel.length > 1 && samePlace ? '<button id="btn-army-merge" title="Aynı eyaletteki orduları birleştir">⊕ Birleştir</button>' : ''}
-        ${docked.map(f => `<button class="board" data-f="${f.id}" title="Boş yer: ${G.fmtNum(N.cap(f) - N.cargoMen(f))} asker">⛵ ${G.esc(f.name)}'na bindir</button>`).join('')}
+        ${docked.map(f => `<button class="board" data-f="${f.id}" title="Boş yer: ${G.fmtNum(N.cap(f) - N.cargoMen(f))} asker">⛵ ${G.ek(G.esc(f.name), 'a')} bindir</button>`).join('')}
         ${!docked.length ? '<button id="btn-army-board" title="Ordu en uygun limana yürür, boştaki bir filo gelir ve ordu biner">⛵ Gemiye bindir</button>' : ''}
       </div>
       <div class="ap-hint">Sağ tık: hedefe yürü / saldır · deniz aşırı kıyıya sağ tık ya da Ctrl + sağ tık: gemiyle çıkarma</div>` : ''}`;

@@ -133,8 +133,8 @@ G.ai.monthly = function () {
   for (const n of Object.values(S.nations)) {
     if (!n.alive || !G.ai.isAI(n.tag)) continue;
     const st = G.nationStats(n.tag);
-    const want = Math.ceil(n.armyTarget * (n.enemies.size ? 1.4 : 1));
-    if (st.armies + n.queue.length < want && n.queue.length < 3 && n.gold > G.econ.RECRUIT_GOLD + 40) G.recruit(n.tag);
+    const want = Math.ceil(n.armyTarget * (n.enemies.size ? 1.4 : n.gold > 500 ? 1.25 : 1));
+    if (st.armies + n.queue.length < want && n.queue.length < 3 && n.gold > G.econ.recruitGold(n.tag) + 40 && (!n.lastBudget || n.gold > 400 || n.lastBudget.net > -1 || n.enemies.size)) G.recruit(n.tag);
   }
   // savaş: önce gerekçe hazırlanır, gerekçe hazır olunca hâlâ üstünse savaş ilan edilir
   const nbs = G.ai.neighbors();
@@ -148,7 +148,7 @@ G.ai.monthly = function () {
       if (n.enemies.size) break;
       const [ok] = G.dip.canDeclare(n.tag, t);
       if (!ok) continue;
-      const need = G.realm(t).includes(S.player) ? 2.2 : 1.7;
+      const need = G.realm(t).includes(S.player) ? G.rivals.level().need : 1.45;
       if (mine >= defPower(t) * need && G.rng() < 0.25) {
         G.dip.declare(n.tag, t);
         if (G.realm(t).includes(S.player) || G.dip.defenders(t).includes(S.player)) G.ui.warDeclaredOnPlayer(n.tag);
@@ -158,8 +158,8 @@ G.ai.monthly = function () {
     if (n.enemies.size || n.justify || n.claims.size) continue;
     // dünya daha hareketli; ama çok büyümüş devletler (aşırı genişleme) daha temkinli
     const size = G.nationStats(n.tag).provs;
-    const over = Math.max(0, size - 50) / 40;
-    const chance = (n.major ? 0.03 : 0.008) / (1 + over * over);
+    const over = Math.max(0, size - 60) / 60;
+    const chance = (n.major ? 0.03 : 0.009) * G.rivals.appetite(n) / (1 + over * over);
     if (G.rng() > chance) continue;
     let best = null;
     for (const o of nbs[n.tag] || []) {
@@ -169,7 +169,7 @@ G.ai.monthly = function () {
       // Katolik hükümdarlar Papa'ya kendiliğinden saldırmaz (yalnızca odak ağaçlarından gelen gerekçeyle)
       if (o === 'PAP' && n.religion === 'katolik') continue;
       const theirs = defPower(o);
-      const need = (G.realm(o).includes(S.player) ? 2.2 : 1.7) * (1 + over);
+      const need = (G.realm(o).includes(S.player) ? G.rivals.level().need : 1.45) * (1 + over * 0.6);
       if (mine < theirs * need) continue;
       const rel = on.religion !== n.religion ? 1.4 : 1;
       const op = Math.max(0.3, 1 - G.dip.opinion(n.tag, o) / 150);

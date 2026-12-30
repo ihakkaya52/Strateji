@@ -20,7 +20,7 @@
       t.stability = Math.max(0, (t.stability ?? 60) - 15);
       t.excommunicated = G.S.hour;
       for (const o of Object.values(G.S.nations)) if (o.alive && o.tag !== tag && o.religion === 'katolik') G.dip.add(tag, o.tag, -30);
-      G.log(`Papa ${t.ruler}'i aforoz etti! Tebaası sadakat yemininden kurtuldu.`, 'war', [n.tag, tag]);
+      G.log(`Papa ${G.ek(t.ruler, 'i')} aforoz etti! Tebaası sadakat yemininden kurtuldu.`, 'war', [n.tag, tag]);
     } }),
     // karşı kral: Svabya dükü Rheinfeldenli Rudolf kral seçilir, sadakatsiz dükler ona katılır
     antiking: () => ({ text: 'Prensler karşı kral seçer: Svabya dükü Rudolf ve sadakatsiz dükler imparatora başkaldırır', fn: () => {

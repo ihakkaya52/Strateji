@@ -21,7 +21,7 @@
     }
     const top = n.overlord ? `<div class="pg-card vs-lord">${U.flag(n.overlord)} Ülkemiz <b>${U.nlink(n.overlord)}</b> tacının vasalı.
         Sadakatimiz <b class="${loyCls(n.loyalty ?? 60)}">${Math.round(n.loyalty ?? 60)}</b> · haraç ${V.TRIB[n.tribLevel || 'orta'].name.toLowerCase()}
-        (insan gücünün %${Math.round((n.tribute || 0) * 100)}'i). Sadakat 20'nin altına düşerse bağımsızlık savaşı açabiliriz.</div>` : '';
+        (insan gücünün %${Math.round((n.tribute || 0) * 100)}'i).</div>` : '';
     const cards = list.map(v => card(v)).join('');
     const cands = V.candidates(me);
     const candHtml = cands.length ? cands.map(c => `<div class="vs-cand">
@@ -135,7 +135,7 @@
     const nbV = [...new Set(p.nb.map(id => S.provinces[id].owner))].filter(t => t && S.nations[t] && S.nations[t].overlord === me);
     return `<div class="pv-vas"><div class="pv-dk">Vasallık</div>
       <div class="pv-drow"><button data-vprov="new" title="Bu il (ve kırsalı) tacımızdan ayrılıp yeni bir vasal ülke olur">♛ Bu ilden vasal kur</button>
-      ${nbV.map(t => `<button data-vprov="${t}" title="${G.esc(V.canGrant(me, t, p.id)[1])}">↦ ${G.esc(S.nations[t].name)}'a ver</button>`).join('')}</div></div>`;
+      ${nbV.map(t => `<button data-vprov="${t}" title="${G.esc(V.canGrant(me, t, p.id)[1])}">↦ ${G.ek(G.esc(S.nations[t].name), 'a')} ver</button>`).join('')}</div></div>`;
   };
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-vprov]');
@@ -147,7 +147,7 @@
       U.showEvent('Vasal Kur', `${p.name}${ids.length > 1 ? ` ve kırsalı (${ids.length} il)` : ''} tacımızdan ayrılıp vasalımız olacak.`,
         [{ text: 'Vasal olarak kur', action: () => { const v = V.create(me, ids); if (v) U.toast(`${v.name} vasalımız olarak kuruldu.`, 'good'); U.showProvince(p.id); U.refreshTop(); } }, { text: 'Vazgeç' }]);
     } else if (V.grant(me, b.dataset.vprov, p.id)) {
-      U.toast(`${p.name} ${S.nations[b.dataset.vprov].name}'a verildi.`, 'good');
+      U.toast(`${p.name} ${G.ek(S.nations[b.dataset.vprov].name, 'a')} verildi.`, 'good');
       U.showProvince(p.id);
     }
   });

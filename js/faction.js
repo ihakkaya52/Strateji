@@ -83,7 +83,7 @@ G.faction = {};
     if (f.members.has(t)) return;
     f.members.add(t);
     for (const m of f.members) if (m !== t) D.add(m, t, 20);
-    G.log(`${nm(t)}, ${f.name}'na katıldı.`, 'good', [t, f.leader]);
+    G.log(`${nm(t)}, ${G.ek(f.name, 'a')} katıldı.`, 'good', [t, f.leader]);
   };
   F.invite = function (f, t) {
     const [ok] = F.accepts(t, f);
@@ -99,14 +99,14 @@ G.faction = {};
     f.members.delete(tag);
     for (const m of f.members) D.add(m, tag, -30);
     if (f.leader === tag && f.members.size) f.leader = [...f.members].sort((a, b) => D.power(b) - D.power(a))[0];
-    G.log(`${nm(tag)}, ${f.name}'ndan ayrıldı.`, 'war', [tag]);
+    G.log(`${nm(tag)}, ${G.ek(f.name, 'dan')} ayrıldı.`, 'war', [tag]);
     F.cleanup();
   };
   F.kick = function (f, t) {
     if (!f.members.has(t) || t === f.leader) return;
     f.members.delete(t);
     D.add(f.leader, t, -40);
-    G.log(`${nm(t)} ${f.name}'ndan çıkarıldı.`, 'war', [t, f.leader]);
+    G.log(`${nm(t)} ${G.ek(f.name, 'dan')} çıkarıldı.`, 'war', [t, f.leader]);
     F.cleanup();
   };
   F.rename = (f, name) => { if (name && name.trim()) f.name = name.trim().slice(0, 40); };
@@ -135,7 +135,7 @@ G.faction = {};
     const war = (G.S.wars || []).find(w => w.att.has(tag) || w.def.has(tag));
     if (!ok || !war) { D.add(t, tag, -5); return false; }
     G.joinWar(war, t, war.att.has(tag));
-    G.log(`${nm(t)}, ${nm(tag)}'ın çağrısıyla savaşa katıldı.`, 'good', [t, tag]);
+    G.log(`${nm(t)}, ${G.ek(nm(tag), 'ın')} çağrısıyla savaşa katıldı.`, 'good', [t, tag]);
     return true;
   };
 

@@ -55,7 +55,7 @@
     const q = s => el.querySelector(s);
     if (q('#fc-create')) q('#fc-create').onclick = () => { F.create(me, q('#fc-newname').value); U.renderPage(); };
     if (q('#fc-rename')) q('#fc-rename').onclick = () => { F.rename(f, q('#fc-name').value); U.renderPage(); };
-    if (q('#fc-leave')) q('#fc-leave').onclick = () => U.showEvent('İttifaktan ayrıl', `${f.name}'ndan ayrılırsak üyelerle ilişkimiz −30 olur ve artık bizi savunmazlar.`,
+    if (q('#fc-leave')) q('#fc-leave').onclick = () => U.showEvent('İttifaktan ayrıl', `${G.ek(f.name, 'dan')} ayrılırsak üyelerle ilişkimiz −30 olur ve artık bizi savunmazlar.`,
       [{ text: 'Ayrıl', action: () => { F.leave(me); U.renderPage(); } }, { text: 'Vazgeç' }]);
     el.querySelectorAll('[data-finv]').forEach(b => b.onclick = () => {
       const t = b.dataset.finv, ok = F.invite(f, t);
@@ -70,7 +70,7 @@
     });
     el.querySelectorAll('[data-freq]').forEach(b => b.onclick = () => {
       const x = F.list().find(y => y.id === +b.dataset.freq), ok = x && F.request(me, x);
-      U.toast(ok ? `${x.name}'na katıldık.` : 'İsteğimiz reddedildi.', ok ? 'good' : 'war');
+      U.toast(ok ? `${G.ek(x.name, 'a')} katıldık.` : 'İsteğimiz reddedildi.', ok ? 'good' : 'war');
       U.renderPage();
     });
     el.querySelectorAll('[data-nation]').forEach(b => b.onclick = () => { U.closePage(); U.showDiplomacy && U.showDiplomacy(b.dataset.nation); });
