@@ -116,7 +116,7 @@
     } }),
     // Normandiya İngiliz tacına katılır (Fatih William yolu)
     normandy: () => ({ text: 'Normandiya (Rouen, Caen, Coutances) İngiliz tacına katılır', fn: n => {
-      for (const c of ['Rouen', 'Caen', 'Coutances']) for (const p of G.cityAndRural(c)) if (p.owner === 'FRA' || p.owner === 'NMD') G.transferProvince(p.id, n.tag);
+      for (const c of ['Rouen', 'Caen', 'Coutances']) for (const p of G.cityAndRural(c)) if ((p.owner === 'FRA' || p.owner === 'NMD') && p.owner !== G.S.player) G.transferProvince(p.id, n.tag);
       if (G.S.nations.FRA) G.dip.add(n.tag, 'FRA', -40);
       G.checkElimination();
     } }),
