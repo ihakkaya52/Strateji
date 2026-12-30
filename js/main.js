@@ -55,6 +55,7 @@
     G.rng = G.makeRng((Date.now() % 100000) + 11);   // her yeni oyun farklı zarlarla
     G.initState(tag);
     G.S.difficulty = U.difficulty || 'normal';
+    G.rivals.start();
     G.map.selNation = null;
     G.labelsDirty = true;
     U.initGame();

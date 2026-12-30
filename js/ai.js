@@ -147,7 +147,7 @@ G.ai.monthly = function () {
     for (const t of [...n.claims]) {
       if (n.enemies.size) break;
       const [ok] = G.dip.canDeclare(n.tag, t);
-      if (!ok) continue;
+      if (!ok || (G.realm(t).includes(S.player) && G.rivals.mercy())) continue;
       const need = G.realm(t).includes(S.player) ? G.rivals.level().need : 1.45;
       if (mine >= defPower(t) * need && G.rng() < 0.25) {
         G.dip.declare(n.tag, t);
@@ -165,7 +165,7 @@ G.ai.monthly = function () {
     for (const o of nbs[n.tag] || []) {
       const on = S.nations[o];
       if (!on || !on.alive || (n.truces[o] || 0) > S.hour || G.sameRealm(n.tag, o) || G.dip.allied(n.tag, o)) continue;
-      if (G.realm(o).includes(S.player) && grace) continue;
+      if (G.realm(o).includes(S.player) && (grace || G.rivals.mercy())) continue;
       // Katolik hükümdarlar Papa'ya kendiliğinden saldırmaz (yalnızca odak ağaçlarından gelen gerekçeyle)
       if (o === 'PAP' && n.religion === 'katolik') continue;
       const theirs = defPower(o);

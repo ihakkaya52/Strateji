@@ -241,13 +241,13 @@ EC.budget = function (n, provs, armies) {
       if (p.mine && p.res && G.RESOURCES[p.res].mine) mines += p.mine * G.RESOURCES[p.res].mine;
       farms += p.farm * 0.5;
     }
-    if (p.ctrl === n.tag && p.fort) garrison += p.garrison / 1000 * 0.3;
+    if (p.ctrl === n.tag && p.fort) garrison += p.garrison / 1000 * 0.27;
   }
   let men = 0;
   for (const a of armies || S.armies) if (a.tag === n.tag) men += a.men;
   // asker sınırını aşan birlikler dört kat maaş ister; savaşta maaşlar dörtte bir artar
   const lim = G.forceLimit(n.tag), over = Math.max(0, men - lim);
-  const army = (men + over * 3) / 1000 * 0.2 * (n.enemies.size ? 1.25 : 1);
+  const army = (men + over * 3) / 1000 * 0.18 * (n.enemies.size ? 1.2 : 1);
   // yönetim: devlet büyüdükçe memur, vali ve ulak giderleri il başına artar
   const admin = tax * Math.min(0.38, 0.03 + G.nationStats(n.tag).provs / 320);
   const works = ((n.civTotal || 0) + (n.milTotal || 0)) * 0.12 + (n.mineTotal || 0) * 0.3 + (n.farmTotal || 0) * 0.08;

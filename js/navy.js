@@ -592,7 +592,7 @@ N.stepLanding = function (f) {
       }
       for (const o of docked) N.applyLosses(o);
       N.applyLosses(f);
-      if (!S.fleets.includes(f)) return;
+      if (!S.fleets.includes(f) || !f.harbor) return;   // filo battı ya da çıkarma kendiliğinden bozuldu
       if (f.harbor.hp > 0) return;
       if (f.tag === S.player || G.atWar(S.player, f.tag)) {
         G.log(`${p.name} limanı düştü! Askerler karaya çıkıyor.`, f.tag === S.player ? 'good' : 'war', [f.tag, p.ctrl]);

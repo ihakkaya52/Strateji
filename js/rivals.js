@@ -16,6 +16,22 @@ G.rivals = {};
     normal: { name: 'Normal', desc: 'Zengin ya da yayılmacı bir devletin karşısında komşular birleşir.', need: 1.5, calm: 8, foe: 0.95, atk: 1, income: 1 },
     zor: { name: 'Zor', desc: 'Komşular fırsat kollar, koalisyonlar daha erken ve daha güçlü kurulur.', need: 1.2, calm: 5, foe: 1.25, atk: 1.08, income: 0.92 },
   };
+  // yenilgiden sonra soluklanma: oyuncu toprak kaybettiyse yeni düşmanlar bir süre beklemeye geçer
+  const MERCY = { kolay: 9, normal: 5, zor: 1 };
+  RV.mercy = () => { const r = G.S.rival; return !!r && r.lastLoss != null && G.S.hour - r.lastLoss < MERCY[G.S.difficulty || 'normal'] * YEAR; };
+  RV.trackLoss = function () {
+    const S = G.S, r = S.rival ||= { calmSince: S.hour, plot: null, next: S.hour + 2 * YEAR }, now = G.provsOf(S.player).length;
+    if (r.provs != null && r.provs - now >= Math.max(1, r.provs * 0.03)) r.lastLoss = S.hour;
+    r.provs = now;
+  };
+  // Dandanakan kuşağı: oyuncu Selçuklu'yu seçtiyse Mesud'un ordusu susuz ve bitkin başlar
+  RV.start = function () {
+    const S = G.S;
+    if (S.player !== 'SEL' || !alive('GAZ')) return;
+    const k = { kolay: 0.45, normal: 0.6, zor: 0.85 }[S.difficulty || 'normal'];
+    for (const a of S.armies) if (a.tag === 'GAZ') { a.men = Math.round(a.men * k); a.org = 45; }
+    N('GAZ').manpower *= k; N('GAZ').stability = 40;
+  };
   RV.level = () => RV.LEVELS[(G.S && G.S.difficulty) || 'normal'];
   const baseBudget = G.econ.budget;
   G.econ.budget = function (n, provs, armies) {
@@ -118,7 +134,7 @@ G.rivals = {};
       RV.strike({ members: ok }, me, plot.why);
       return;
     }
-    if (S.hour < r.next) return;
+    if (S.hour < r.next || RV.mercy()) return;
     const calm = (S.hour - r.calmSince) / YEAR, threat = n.threat || 0;
     // ihtimal: sakin geçen yıllar, tehdit ve dolu hazineyle artar
     const heat = Math.max(0, calm - L.calm) * 0.02 + Math.max(0, threat - 45) * 0.0025 + (n.gold > 2500 && calm > 3 ? 0.01 : 0);
@@ -174,7 +190,7 @@ G.rivals = {};
     }
   };
 
-  RV.monthly = function () { RV.track(); RV.sustain(); RV.player(); RV.world(); };
+  RV.monthly = function () { RV.trackLoss(); RV.track(); RV.sustain(); RV.player(); RV.world(); };
   const baseDip = D.monthly;
   D.monthly = function () { baseDip(); RV.monthly(); };
 })();
